@@ -1,6 +1,14 @@
 /* Roue de sélection des véhicules : disque de papier à fenêtres découpées.
    Maintenir Tab : le disque tourne à l'ouverture. Survoler une catégorie fait apparaître
-   ses véhicules en cartes de papier autour ; relâcher Tab (ou cliquer) prend le véhicule survolé. */
+   ses véhicules en arc extérieur ; relâcher Tab (ou cliquer) prend le véhicule survolé. */
+export function vehicleArcPositions(count, centerAngle, sectorAngle, outerRadius) {
+  const span = Math.min(0.36 * Math.max(0, count - 1), sectorAngle * 0.8);
+  return Array.from({ length: count }, (_, k) => ({
+    angle: centerAngle + (count > 1 ? (k / (count - 1) - 0.5) * span : 0),
+    radius: outerRadius + 30,
+  }));
+}
+
 const ICONS = {
   car: '<path d="M6 30l5-11c1-2 3-3 5-3h20c2 0 4 1 5 3l5 11h3c1 0 2 1 2 2v7c0 1-1 2-2 2h-3a6 6 0 0 1-12 0H22a6 6 0 0 1-12 0H6c-1 0-2-1-2-2v-7c0-1 1-2 2-2zm9-1h28l-4-8c0-1-1-1-2-1H19c-1 0-2 0-2 1z"/>',
   bike: '<path d="M13 40a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm38 4a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM13 32l9-12h12l6-6h8l-3 4h-3l-5 6 8 8h-4l-7-7-8 7H22l5-8h-4z"/>',
@@ -18,7 +26,7 @@ export function createWheel(cats, onPick) {
 
   function layout() {
     const W = innerWidth, H = innerHeight, s = Math.min(W, H);
-    R_OUT = Math.max(150, Math.min(230, s * 0.28)); R_IN = R_OUT * 0.5;
+    R_OUT = Math.min(230, s * 0.28); R_IN = R_OUT * 0.5;
     cx = W / 2; cy = H / 2;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const p = (r, a) => `${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}`;
@@ -41,23 +49,18 @@ export function createWheel(cats, onPick) {
       <circle cx="${cx}" cy="${cy}" r="${R_OUT + 18}" fill="#0f1826" stroke="#4a5d75" stroke-width="1"/>
       <g id="wdisc"><g mask="url(#wdm)">${disc}</g>${wins}</g>`;
   }
-  function vehAngles(ci) {
-    const n = cats[ci].items.length, am = -Math.PI / 2 + ci * segA, step = Math.min(0.36, (segA * 1.6) / Math.max(1, n));
-    return cats[ci].items.map((_, k) => am + (k - (n - 1) / 2) * step);
-  }
-  // cartes en rangée au-dessus du disque, espacées : jamais l'une sur l'autre
-  const cardY = () => Math.max(80, cy - R_OUT - 80);
-  const cardGap = n => Math.min(176, (innerWidth - 32) / Math.max(1, n));
+  const arcPositions = ci => vehicleArcPositions(cats[ci].items.length, -Math.PI / 2 + ci * segA, segA, R_OUT + (innerWidth <= 700 ? 4 : 24));
   function renderCards() {
     cards.innerHTML = '';
     if (hoverCat < 0) return;
-    const n = cats[hoverCat].items.length, gap = cardGap(n);
+    const positions = arcPositions(hoverCat);
     cats[hoverCat].items.forEach((v, k) => {
-      const d = document.createElement('button');
+      const { angle, radius } = positions[k], d = document.createElement('button');
       d.className = 'wcard' + (k === hoverVeh ? ' on' : '') + (current === v.id ? ' cur' : '');
-      d.style.left = (cx + (k - (n - 1) / 2) * gap) + 'px'; d.style.top = cardY() + 'px';
+      d.style.left = (cx + Math.cos(angle) * radius) + 'px'; d.style.top = (cy + Math.sin(angle) * radius) + 'px';
       d.style.animationDelay = (k * 40) + 'ms';
-      d.innerHTML = `${v.thumb ? `<img src="${v.thumb}" alt="">` : '<i></i>'}<span>${v.name}</span>`;      d.addEventListener('pointerenter', () => { hoverVeh = k; lastPick[hoverCat] = k; refresh(false); });
+      d.innerHTML = `${v.thumb ? `<img src="${v.thumb}" alt="">` : '<i></i>'}<span>${v.name}</span>`;
+      d.addEventListener('pointerenter', () => { hoverVeh = k; lastPick[hoverCat] = k; refresh(false); });
       d.addEventListener('click', e => { e.stopPropagation(); hoverVeh = k; close(true); });
       cards.appendChild(d);
     });
@@ -74,14 +77,18 @@ export function createWheel(cats, onPick) {
     if (!open) return;
     const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
     if (d < R_IN * 0.55) return;
-    const a = Math.atan2(dy, dx);
+    if (hoverCat >= 0) {
+      const positions = arcPositions(hoverCat);
+      const k = positions.findIndex(({ angle, radius }) => Math.hypot(x - (cx + Math.cos(angle) * radius), y - (cy + Math.sin(angle) * radius)) < (innerWidth <= 700 ? 52 : 70));
+      if (k >= 0) {
+        if (k !== hoverVeh) { hoverVeh = k; lastPick[hoverCat] = k; refresh(false); }
+        return;
+      }
+    }
     if (d < R_OUT + 10) {
+      const a = Math.atan2(dy, dx);
       let i = Math.round((a + Math.PI / 2) / segA); i = ((i % N) + N) % N;
       if (i !== hoverCat) { hoverCat = i; hoverVeh = -1; refresh(true); }
-    } else if (hoverCat >= 0 && y < cardY() + 70) {
-      const n = cats[hoverCat].items.length, gap = cardGap(n);
-      const k = Math.round((x - cx) / gap + (n - 1) / 2);
-      if (k >= 0 && k < n && Math.abs(x - (cx + (k - (n - 1) / 2) * gap)) < gap / 2 && k !== hoverVeh) { hoverVeh = k; lastPick[hoverCat] = k; refresh(false); }
     }
   }
   function show() {

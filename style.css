@@ -80,10 +80,10 @@ body:has(> nav) #hud{top:56px}
 #wheel .wcenter b{font:700 16px/1.15 var(--serif)}
 #wheel .wcenter small{font-size:14px;line-height:1.3;color:#b7c4d3}
 #wheel .wcenter em{font:600 14px var(--sans);font-style:normal;color:var(--accent)}
-.wcard{position:absolute;transform:translate(-50%,-50%);width:160px;padding:6px 6px 8px;border-radius:2px;background:var(--dark-2);color:var(--dark-ink);border:1px solid var(--dark-line);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;animation:cardin .18s ease-out both;font:inherit}
-.wcard img,.wcard i{width:146px;height:88px;object-fit:contain;display:block;background:var(--dark)}
-.wcard span{font:600 15px/1.15 var(--sans);text-align:center}
-.wcard.on{border-color:var(--accent)}
+.wcard{position:absolute;transform:translate(-50%,-50%);width:100px;padding:4px 2px;background:transparent;color:var(--dark-ink);border:0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;animation:cardin .18s ease-out both;font:inherit}
+.wcard img,.wcard i{width:90px;height:54px;object-fit:contain;display:block;background:transparent}
+.wcard span{font:600 14px/1.1 var(--sans);text-align:center;text-shadow:0 1px 3px var(--dark)}
+.wcard.on{color:#fff}
 .wcard.cur span::after{content:' ·';color:var(--accent)}
 @keyframes cardin{from{opacity:0}to{opacity:1}}
 
@@ -157,7 +157,7 @@ html #game-loader .gl-error{border-color:var(--accent);color:var(--dark-ink)}
   #menu .book{width:100%;padding:22px 20px 20px;max-height:calc(100vh - 110px);overflow:auto}
   #menu h1{font-size:32px}
   #menu .opts{grid-template-columns:1fr}
-  .wcard{width:120px}.wcard img,.wcard i{width:108px;height:66px}
+  .wcard{width:90px}.wcard img,.wcard i{width:82px;height:48px}
   #wheel .wcenter{width:130px}
 }
 @media (prefers-reduced-motion:reduce){
