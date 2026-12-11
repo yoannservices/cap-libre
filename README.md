@@ -133,3 +133,4 @@ Véhicules réels sous licence CC-BY (Sketchfab) : auteurs et licences dans `ass
 
 ## Interface (2026-12-11)
 Thème sombre et calme (bloc daté à la fin de la feuille de style).
+- Cap Libre : règle du `body:not(.home) .ui-bar` retirée (barre de projets visible en pause). Soleil des deux jeux : lumière ambiante réduite, soleil moins vertical (2026-12-11).

@@ -44,7 +44,7 @@ const sky = new Sky(); sky.scale.setScalar(20000);
 sky.material.depthTest = false; sky.material.depthWrite = false; sky.renderOrder = -1000; sky.frustumCulled = false;
 scene.add(sky);
 const skyU = sky.material.uniforms;
-skyU.turbidity.value = 6; skyU.rayleigh.value = 1.6; skyU.mieCoefficient.value = 0.004; skyU.mieDirectionalG.value = 0.82;
+skyU.turbidity.value = 6; skyU.rayleigh.value = 1.6; skyU.mieCoefficient.value = 0.002; skyU.mieDirectionalG.value = 0.7;
 const stars = (() => {
   const n = 2500, p = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const th = Math.random() * Math.PI * 2, ph = Math.acos(1 - (Math.random() * 0.95 + 0.05)); p.set([Math.cos(th) * Math.sin(ph) * 15000, Math.cos(ph) * 15000, Math.sin(th) * Math.sin(ph) * 15000], i * 3); }
@@ -191,24 +191,24 @@ const fmtTime = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.fl
 function updateDayNight(dt, focus, alt) {
   timeOfDay = (timeOfDay + dt * timeScale * (K.down('KeyT') ? 40 : 1)) % 24;
   const ph = (timeOfDay / 24) * Math.PI * 2 - Math.PI / 2;
-  sunDir.set(Math.cos(ph) * 0.8, Math.sin(ph), 0.45).normalize();
+  sunDir.set(Math.cos(ph) * 0.8, Math.sin(ph), 0.8).normalize();
   const el = sunDir.y, day = sstep(-0.06, 0.25, el), golden = sstep(0.35, 0.02, el) * sstep(-0.1, 0.02, el);
   nightF = 1 - sstep(-0.12, 0.08, el);
   skyU.sunPosition.value.copy(sunDir); skyU.rayleigh.value = lerp(1.4, 3.2, golden);
-  if (el > -0.04) { sun.color.setRGB(1, lerp(0.95, 0.62, golden), lerp(0.9, 0.42, golden)); sun.intensity = 3.2 * day + 0.4 * golden; _t.copy(sunDir); }
+  if (el > -0.04) { sun.color.setRGB(1, lerp(0.95, 0.62, golden), lerp(0.9, 0.42, golden)); sun.intensity = 2.2 * day + 0.3 * golden; _t.copy(sunDir); }
   else { sun.color.setRGB(0.55, 0.65, 1.0); sun.intensity = 0.35; _t.set(-sunDir.x, -sunDir.y, sunDir.z).normalize(); }
   sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(_t, 900);
-  hemi.intensity = 0.35 + 1.5 * day; hemi.color.setRGB(lerp(0.25, 0.75, day), lerp(0.32, 0.85, day), lerp(0.55, 1, day));
-  scene.environmentIntensity = 0.12 + 0.7 * day;
+  hemi.intensity = 0.3 + 0.6 * day; hemi.color.setRGB(lerp(0.25, 0.75, day), lerp(0.32, 0.85, day), lerp(0.55, 1, day));
+  scene.environmentIntensity = 0.12 + 0.28 * day;
   fogC.copy(FOG_NIGHT).lerp(FOG_DAY, day).lerp(FOG_SET, golden * 0.7); scene.fog.color.copy(fogC);
   scene.fog.far = lerp(2400, 4200, day) + Math.max(0, alt) * 4; scene.fog.near = scene.fog.far * 0.15;
-  renderer.toneMappingExposure = lerp(0.85, 0.74, day);
+  renderer.toneMappingExposure = lerp(0.85, 0.62, day);
   stars.material.opacity = nightF; stars.visible = nightF > 0.02;
   const N = world.night;
   for (const m of N.facadeMats) m.emissiveIntensity = nightF * 0.85;
   N.lampMat.emissiveIntensity = nightF * 6;
   N.beaconMat.emissiveIntensity = (Math.sin(performance.now() / 300) > 0.2 ? 3 : 0.2) * (0.3 + nightF);
-  bloom.strength = lerp(0.55, 0.28, day);
+  bloom.strength = lerp(0.55, 0.2, day);
   bloom.threshold = lerp(0.92, 3, day); // de jour les façades éclairées dépassent 0,92 : le bloom les noyait dans un voile blanc
 }
 
