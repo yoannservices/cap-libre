@@ -163,3 +163,9 @@ html #game-loader .gl-error{border-color:var(--accent);color:var(--dark-ink)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------- 2026-12-11 : sombre, calme, élégant ---------- */
+:root{color-scheme:dark;--ink:#e5ebe6;--ink-2:#99a89f;--sheet:#1c2522;--panel:#131a18;--line:#2f3d38;--accent:#d29a6a}
+.paper{background:rgba(19,26,24,.86);border-color:transparent;border-radius:10px}
+#menu .book{border-color:var(--line);border-radius:18px}#go,#menu .sec{border-radius:999px}
+#menu #chart{filter:invert(.9) hue-rotate(180deg) saturate(.5);outline:0}

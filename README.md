@@ -1,6 +1,6 @@
-# Cap Libre — île 3D multi-véhicules
+# Véhicules sur une île – Cap Libre — île 3D multi-véhicules
 
-Lancer : depuis `web/`, `npx --yes http-server . -p 5180 -c-1 -o`, puis http://localhost:5180/loisirs/cap-libre/ (configuration `site` de `web/.claude/launch.json`).
+Lancer : depuis `web/`, `npx --yes http-server . -p 5180 -c-1 -o`, puis http://localhost:5180/loisirs/vehicules-ile-cap-libre/ (configuration `site` de `web/.claude/launch.json`).
 
 (ancien nom : Monde Ouvert ; nom du dossier inchangé)
 Une île de 8 km où l'on peut changer de véhicule à tout moment avec une roue de sélection façon GTA V. Tous les véhicules de mes simulateurs sont réunis dans le même monde.
@@ -129,3 +129,7 @@ Résumé de ce que fait le code, tenu à jour à chaque modification : le lire s
 ## Crédits des modèles 3D
 
 Véhicules réels sous licence CC-BY (Sketchfab) : auteurs et licences dans `assets/models/CREDITS.md`.
+
+
+## Interface (2026-12-11)
+Thème sombre et calme (bloc daté à la fin de la feuille de style).

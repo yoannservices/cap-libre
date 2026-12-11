@@ -5,7 +5,7 @@ import { chartFrom } from './chart.js';
 const $ = id => document.getElementById(id);
 const PAGES = { home: 'p-home', set: 'p-set', keys: 'p-keys' };
 const TEXT = {
-  home: { kicker: 'Carte de l’île', title: 'Cap Libre', lead: 'Une île de 8 km : ville, aéroport, campagne et lac, forêt, désert, montagnes et une île reliée par un pont. Voitures, motos, trottinettes, hélicoptères, avions et drone.', go: 'Jouer' },
+  home: { kicker: 'Véhicules sur une île', title: 'Cap Libre', lead: 'Une île de 8 km : ville, aéroport, campagne et lac, forêt, désert, montagnes et une île reliée par un pont. Voitures, motos, trottinettes, hélicoptères, avions et drone.', go: 'Jouer' },
   pause: { kicker: 'Pause', title: 'Pause', lead: 'Le jeu est suspendu. Tu peux régler l’image ou revoir les commandes avant de repartir.', go: 'Continuer la route' },
 };
 
